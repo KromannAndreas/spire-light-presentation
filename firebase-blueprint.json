@@ -1,0 +1,97 @@
+{
+  "entities": {
+    "Session": {
+      "title": "Session",
+      "description": "A live presentation session.",
+      "type": "object",
+      "properties": {
+        "createdAt": { "type": "timestamp" },
+        "activeActivity": { "type": "string", "enum": ["lobby", "quiz", "voice", "ask", "done"] },
+        "currentQuestionIndex": { "type": "number" },
+        "quizState": { "type": "string", "enum": ["idle", "question", "results", "leaderboard"] },
+        "controlKey": { "type": "string" },
+        "voicePhrase": { "type": "string" }
+      },
+      "required": ["createdAt", "activeActivity", "currentQuestionIndex", "quizState", "controlKey", "voicePhrase"]
+    },
+    "Participant": {
+      "title": "Participant",
+      "description": "An audience member joined via QR code.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string" },
+        "isAnonymous": { "type": "boolean" },
+        "avatarColor": { "type": "string" },
+        "joinedAt": { "type": "timestamp" },
+        "score": { "type": "number" }
+      },
+      "required": ["displayName", "isAnonymous", "avatarColor", "joinedAt", "score"]
+    },
+    "QuizAnswer": {
+      "title": "Quiz Answer",
+      "description": "A participant's answer to a quiz question.",
+      "type": "object",
+      "properties": {
+        "participantId": { "type": "string" },
+        "questionIndex": { "type": "number" },
+        "answerIndex": { "type": "number" },
+        "isCorrect": { "type": "boolean" },
+        "answeredAt": { "type": "timestamp" },
+        "msTaken": { "type": "number" }
+      },
+      "required": ["participantId", "questionIndex", "answerIndex", "isCorrect", "answeredAt", "msTaken"]
+    },
+    "Recording": {
+      "title": "Recording",
+      "description": "A voice recording submitted by a participant.",
+      "type": "object",
+      "properties": {
+        "participantId": { "type": "string" },
+        "storagePath": { "type": "string" },
+        "durationMs": { "type": "number" },
+        "waveformPeaks": { "type": "array", "items": { "type": "number" } },
+        "submittedAt": { "type": "timestamp" }
+      },
+      "required": ["participantId", "storagePath", "durationMs", "waveformPeaks", "submittedAt"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "A Q&A question submitted by a participant.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "submittedBy": { "type": "string" },
+        "submittedById": { "type": "string" },
+        "privacyMode": { "type": "string", "enum": ["anonymous", "named", "named_with_followup"] },
+        "submittedAt": { "type": "timestamp" },
+        "upvotes": { "type": "number" },
+        "upvoters": { "type": "array", "items": { "type": "string" } },
+        "isHidden": { "type": "boolean" },
+        "isAnswered": { "type": "boolean" }
+      },
+      "required": ["text", "submittedBy", "submittedById", "privacyMode", "submittedAt", "upvotes", "upvoters", "isHidden", "isAnswered"]
+    }
+  },
+  "firestore": {
+    "/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/Session" },
+      "description": "Active presentation sessions."
+    },
+    "/sessions/{sessionId}/participants/{participantId}": {
+      "schema": { "$ref": "#/entities/Participant" },
+      "description": "Participants in a session."
+    },
+    "/sessions/{sessionId}/quizAnswers/{answerId}": {
+      "schema": { "$ref": "#/entities/QuizAnswer" },
+      "description": "Answers submitted during the quiz."
+    },
+    "/sessions/{sessionId}/recordings/{recordingId}": {
+      "schema": { "$ref": "#/entities/Recording" },
+      "description": "Voice recordings."
+    },
+    "/sessions/{sessionId}/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/Question" },
+      "description": "Questions asked in Q&A."
+    }
+  }
+}
